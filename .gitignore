@@ -1,0 +1,20 @@
+# Python 编译缓存
+__pycache__/
+*.py[cod]
+
+# 测试运行缓存
+.pytest_cache/
+
+# CS61A 本地评测与状态生成文件
+.grader/
+grader.json
+.provenance/
+.provenance-manifest
+.unlocked.json
+
+# 本地环境变量与配置
+.env
+
+# 编辑器本地配置
+.vscode/
+.idea/
