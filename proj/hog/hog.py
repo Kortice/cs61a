@@ -201,6 +201,8 @@ def always_roll(n):
     assert n >= 0 and n <= 10
 
     "*** YOUR CODE HERE ***"
+    # 接受分数 x 和 y 返回 roll次数 n
+    return lambda x, y: n
 
 
 def catch_up(score, opponent_score):
@@ -231,6 +233,19 @@ def is_always_roll(strategy, goal=GOAL):
     False
     """
     "*** YOUR CODE HERE ***"
+    # 因为roll次数是>=0, 所以默认为-1
+    nums_roll = -1
+    i = 0
+    while i < goal:
+        j = 0
+        while j < goal:
+            if nums_roll == -1:
+                nums_roll = strategy(i, j)
+            elif strategy(i, j) != nums_roll:
+                return False
+            j += 1
+        i += 1
+    return True
 
 
 def make_averaged(func_to_average, iterations=1000):
@@ -247,6 +262,20 @@ def make_averaged(func_to_average, iterations=1000):
 
     "*** YOUR CODE HERE ***"
 
+    # 就是为了形成闭包
+    # 将参数传给内部的函数调用
+
+    def averaged_func(*args):
+        i = 0
+        sum = 0
+        while i < iterations:
+            sum += func_to_average(*args)
+            i += 1
+        sum /= iterations
+        return sum
+
+    return averaged_func
+
 
 def max_scoring_num_rolls(dice=six_sided, iterations=1000):
     """Return the number of dice (1 to 10) that gives the maximum average score for a turn.
@@ -257,6 +286,20 @@ def max_scoring_num_rolls(dice=six_sided, iterations=1000):
     1
     """
     "*** YOUR CODE HERE ***"
+    i = 1
+    maxScore, index = 0, 0
+    while i <= 10:
+        # roll iterations 次取平均
+        averaged_dice = make_averaged(roll_dice, iterations)
+        # 给 roll_dice 的参数
+        # 分别是 nums_roll=i 和 dice 数据
+        score = averaged_dice(i, dice)
+        if score > maxScore:
+            maxScore = score
+            index = i
+        i += 1
+
+    return index
 
 
 def winner(strategy0, strategy1):
@@ -299,7 +342,12 @@ def boar_strategy(score, opponent_score, threshold=11, num_rolls=6):
     points, and returns NUM_ROLLS otherwise. Ignore the Sus Fuss rule.
     """
     "*** YOUR CODE HERE ***"
-    return num_rolls  # Remove this line once implemented.
+    # return num_rolls  # Remove this line once implemented.
+    boar_score = boar_brawl(score, opponent_score)
+    if boar_score >= threshold:
+        return 0
+    else:
+        return num_rolls
 
 
 def sus_strategy(score, opponent_score, threshold=11, num_rolls=6):
@@ -307,7 +355,14 @@ def sus_strategy(score, opponent_score, threshold=11, num_rolls=6):
     THRESHOLD points, and returns NUM_ROLLS otherwise. Consider both the Boar Brawl and
     Sus Fuss rules."""
     "*** YOUR CODE HERE ***"
-    return num_rolls  # Remove this line once implemented.
+    # return num_rolls  # Remove this line once implemented.
+    boar_score = boar_brawl(score, opponent_score)
+    now_score = score + boar_score
+    now_score = sus_points(now_score)
+    if now_score - score >= threshold:
+        return 0
+    else:
+        return num_rolls
 
 
 def final_strategy(score, opponent_score):
