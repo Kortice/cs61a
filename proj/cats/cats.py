@@ -167,6 +167,16 @@ def memo_diff(diff_function):
 
     def memoized(typed, source, limit):
         "*** YOUR CODE HERE ***"
+        key = (typed, source)
+        if key in cache:
+            diff_value, cache_limit = cache[key]
+            if cache_limit >= limit:
+                return diff_value
+        
+        # 如果 limit > cache_limit 或者 没缓存
+        diff_value = diff_function(typed, source, limit)
+        cache[key] = (diff_value, limit)
+        return diff_value
 
     return memoized
 
@@ -176,6 +186,7 @@ def memo_diff(diff_function):
 ###########
 
 
+@memo
 def autocorrect(
     typed_word: str, word_list: list[str], diff_function, limit: int
 ) -> str:
@@ -262,6 +273,7 @@ def furry_fixes(typed: str, source: str, limit: int) -> int:
     return diff
 
 
+@memo_diff
 def minimum_mewtations(typed: str, source: str, limit: int) -> int:
     """A diff function for autocorrect that computes the edit distance from TYPED to SOURCE.
     This function takes in a string TYPED, a string SOURCE, and a number LIMIT.
@@ -286,8 +298,8 @@ def minimum_mewtations(typed: str, source: str, limit: int) -> int:
         return len(source)
     if len(source) == 0:
         return len(typed)
-    if limit < 0:
-        return 0
+    if limit <= 0:
+        return 1
     # Recursive cases should go below here
     # if ___________:  # Feel free to remove or add additional cases
     "*** YOUR CODE HERE ***"
@@ -413,7 +425,7 @@ def fastest_words(words_and_times: dict) -> list[list[str]]:
 
     # for p in player_indices:
     #     ret = ret + [[]]
-    
+
     ret = [[] for _ in player_indices]
 
     for i in word_indices:
