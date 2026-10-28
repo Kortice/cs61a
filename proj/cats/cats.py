@@ -345,6 +345,15 @@ def report_progress(typed: list[str], source: list[str], user_id: int, upload) -
     0.2
     """
     "*** YOUR CODE HERE ***"
+    total = len(source)
+    correct = 0
+    for i, word in enumerate(typed):
+        if word != source[i]:
+            break
+        correct += 1
+    progress = correct / total
+    upload({"id": user_id, "progress": progress})
+    return progress
 
 
 def time_per_word(words: list[str], player_timestamps: list[list[int]]) -> dict:
@@ -368,6 +377,12 @@ def time_per_word(words: list[str], player_timestamps: list[list[int]]) -> dict:
     tpp = player_timestamps  # A shorter name (for convenience)
     "*** YOUR CODE HERE ***"
     times = []  # You may remove this line
+    for tl in tpp:
+        tmp = []
+        for i in range(len(words)):
+            tmp = tmp + [tl[i + 1] - tl[i]]
+        times = times + [tmp]
+
     return {"words": words, "times": times}
 
 
@@ -394,6 +409,24 @@ def fastest_words(words_and_times: dict) -> list[list[str]]:
     player_indices = range(len(times))  # contains an *index* for each player
     word_indices = range(len(words))  # contains an *index* for each word
     "*** YOUR CODE HERE ***"
+    # init result list
+
+    # for p in player_indices:
+    #     ret = ret + [[]]
+    
+    ret = [[] for _ in player_indices]
+
+    for i in word_indices:
+        word = words[i]
+        max_time = 114514
+        player_index = -1
+        for p in player_indices:
+            player_time = times[p][i]
+            if player_time < max_time:
+                max_time = player_time
+                player_index = p
+        ret[player_index] += [word]
+    return ret
 
 
 def check_words_and_times(words_and_times):
