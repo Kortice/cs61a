@@ -198,6 +198,21 @@ def autocorrect(
     'testing'
     """
     "*** YOUR CODE HERE ***"
+    # 如果已经在word_list了(本来就正确)
+    if typed_word in word_list:
+        return typed_word
+
+    # 取 limit + 1 为了能取到 limit
+    min_diff = limit + 1
+    ret = typed_word
+    for word in word_list:
+        word_diff = diff_function(typed_word, word, limit)
+        # 在阈值内 and 比之前的小
+        if word_diff <= limit and min_diff > word_diff:
+            min_diff = word_diff
+            ret = word
+
+    return ret
 
 
 def furry_fixes(typed: str, source: str, limit: int) -> int:
@@ -223,7 +238,28 @@ def furry_fixes(typed: str, source: str, limit: int) -> int:
     5
     """
     "*** YOUR CODE HERE ***"
-    assert False, "Remove this line"
+    # assert False, "Remove this line"
+
+    # base case
+    # 如果typed没字符，全改成source
+    if len(typed) == 0:
+        return len(source)
+    # 如果source没字符，清空typed
+    if len(source) == 0:
+        return len(typed)
+
+    diff = 0
+
+    # 因为limit可以为0，所以判断小于0的时候取消
+    if limit < 0:
+        return diff
+
+    if typed[0] != source[0]:
+        diff += furry_fixes(typed[1:], source[1:], limit - 1) + 1
+    else:
+        diff += furry_fixes(typed[1:], source[1:], limit)
+
+    return diff
 
 
 def minimum_mewtations(typed: str, source: str, limit: int) -> int:
@@ -243,17 +279,28 @@ def minimum_mewtations(typed: str, source: str, limit: int) -> int:
     >>> minimum_mewtations("ckiteus", "kittens", big_limit) # ckiteus -> kiteus -> kitteus -> kittens
     3
     """
-    assert False, "Remove this line"
-    if ___________:  # Base cases should go here, you may add more base cases as needed.
-        "*** YOUR CODE HERE ***"
+    # assert False, "Remove this line"
+    # if ___________:  # Base cases should go here, you may add more base cases as needed.
+    "*** YOUR CODE HERE ***"
+    if len(typed) == 0:
+        return len(source)
+    if len(source) == 0:
+        return len(typed)
+    if limit < 0:
+        return 0
     # Recursive cases should go below here
-    if ___________:  # Feel free to remove or add additional cases
-        "*** YOUR CODE HERE ***"
+    # if ___________:  # Feel free to remove or add additional cases
+    "*** YOUR CODE HERE ***"
+    if typed[0] == source[0]:
+        # skip
+        return minimum_mewtations(typed[1:], source[1:], limit)
     else:
-        add = ...  # Fill in these lines
-        remove = ...
-        substitute = ...
+        # Fill in these lines
+        add = minimum_mewtations(typed, source[1:], limit - 1) + 1
+        remove = minimum_mewtations(typed[1:], source, limit - 1) + 1
+        substitute = minimum_mewtations(typed[1:], source[1:], limit - 1) + 1
         "*** YOUR CODE HERE ***"
+        return min(add, remove, substitute)
 
 
 # Ignore the line below
