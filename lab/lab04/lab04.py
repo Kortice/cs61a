@@ -1,6 +1,5 @@
 """Lab 4: Linked Lists."""
 
-
 from __future__ import annotations
 from link import Link, LinkedList
 
@@ -23,7 +22,10 @@ def change[T](s: LinkedList[T], old: T, new: T) -> LinkedList[T]:
     (1 2 3)
     """
     "*** YOUR CODE HERE ***"  # replace the code below
-    return ()
+    if not isinstance(s, Link):
+        return ()
+    first = new if s.first == old else s.first
+    return Link(first, change(s.rest, old, new))
 
 
 def without(s: LinkedList, i: int) -> LinkedList:
@@ -42,7 +44,11 @@ def without(s: LinkedList, i: int) -> LinkedList:
     ()
     """
     "*** YOUR CODE HERE ***"  # replace the code below
-    return ()
+    if not isinstance(s, Link):
+        return ()
+    if i == 0:
+        return s.rest
+    return Link(s.first, without(s.rest, i - 1))
 
 
 def print_every_other(s: LinkedList) -> None:
@@ -61,6 +67,12 @@ def print_every_other(s: LinkedList) -> None:
     >>> print_every_other(())
     """
     "*** YOUR CODE HERE ***"
+    i = 0
+    while isinstance(s, Link):
+        if i % 2 == 0:
+            print(s.first)
+        s = s.rest
+        i += 1
 
 
 def store_digits(n: int) -> LinkedList[int]:
@@ -84,7 +96,17 @@ def store_digits(n: int) -> LinkedList[int]:
     []
     """
     "*** YOUR CODE HERE ***"  # replace the code below
-    return ()
+    if n == 0:
+        return ()
+    rest = Link(n % 10)
+    front = store_digits(n // 10)
+    if not isinstance(front, Link):
+        return rest
+    p = front
+    while isinstance(p.rest, Link):
+        p = p.rest
+    p.rest = rest
+    return front
 
 
 def linked_sum(s: LinkedList[int], total: int) -> int:
