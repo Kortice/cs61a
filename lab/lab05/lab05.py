@@ -106,7 +106,10 @@ def sum_tree(t: Tree[int]) -> int:
     15
     """
     "*** YOUR CODE HERE ***"  # replace the code below
-    return 0
+    if is_leaf(t):
+        return t.label
+
+    return t.label + sum([sum_tree(b) for b in t.branches])
 
 
 def balanced(t: Tree[int]) -> bool:
@@ -124,4 +127,9 @@ def balanced(t: Tree[int]) -> bool:
     False
     """
     "*** YOUR CODE HERE ***"  # replace the code below
-    return False
+    if is_leaf(t):
+        return True
+    target = sum_tree(t.branches[0])
+    is_value_equal = all(target == sum_tree(b) for b in t.branches)
+    children_balanced = all(balanced(b) for b in t.branches)
+    return is_value_equal and children_balanced
