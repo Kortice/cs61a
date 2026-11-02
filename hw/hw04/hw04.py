@@ -1,6 +1,5 @@
 """Homework 4: Recursive Data."""
 
-
 from __future__ import annotations
 from dataclasses import dataclass
 from link import Link, LinkedList
@@ -9,28 +8,30 @@ from tree import Tree, is_leaf
 
 type Structure = Mobile | Planet
 
+
 @dataclass
 class Mobile:
     left: Arm
     right: Arm
+
 
 @dataclass
 class Arm:
     length: int
     end: Structure
 
+
 @dataclass
 class Planet:
     mass: int
 
+
 def examples():
-    t = Mobile(Arm(1, Planet(2)),
-               Arm(2, Planet(1)))
-    u = Mobile(Arm(5, Planet(1)),
-               Arm(1, Mobile(Arm(2, Planet(3)),
-                             Arm(3, Planet(2)))))
+    t = Mobile(Arm(1, Planet(2)), Arm(2, Planet(1)))
+    u = Mobile(Arm(5, Planet(1)), Arm(1, Mobile(Arm(2, Planet(3)), Arm(3, Planet(2)))))
     v = Mobile(Arm(4, t), Arm(2, u))
     return t, u, v
+
 
 def total_mass(m: Structure) -> int:
     """Return the total mass of m, a Planet or Mobile.
@@ -46,7 +47,11 @@ def total_mass(m: Structure) -> int:
     9
     """
     "*** YOUR CODE HERE ***"  # replace the code below
-    return 0
+    if isinstance(m, Planet):
+        return m.mass
+    if isinstance(m, Mobile):
+        return total_mass(m.left.end) + total_mass(m.right.end)
+
 
 def balanced(m: Structure) -> bool:
     """Return whether m is balanced.
@@ -65,7 +70,15 @@ def balanced(m: Structure) -> bool:
     False
     """
     "*** YOUR CODE HERE ***"  # replace the code below
-    return False
+    if isinstance(m, Planet):
+        return True
+    if isinstance(m, Mobile):
+        return (
+            (m.left.length * total_mass(m.left.end))
+            == (m.right.length * total_mass(m.right.end))
+            and balanced(m.left.end)
+            and balanced(m.right.end)
+        )
 
 
 def interleave[T](s: LinkedList[T], t: LinkedList[T]) -> LinkedList[T]:
@@ -85,7 +98,11 @@ def interleave[T](s: LinkedList[T], t: LinkedList[T]) -> LinkedList[T]:
     ((2 4 6 8) (1 3))
     """
     "*** YOUR CODE HERE ***"  # replace the code below
-    return ()
+    if not isinstance(s, Link):
+        return t
+    if not isinstance(t, Link):
+        return s
+    return Link(s.first, interleave(t, s.rest))
 
 
 @dataclass
@@ -97,13 +114,15 @@ class Treasure:
     def __str__(self):
         return self.description
 
-trophy = Treasure('trophy', 2, 5)
-gem = Treasure('gem', 4, 7)
-ring = Treasure('ring', 1, 3)
-crown = Treasure('crown', 6, 12)
-vase = Treasure('vase', 3, 4)
-orb = Treasure('orb', 5, 9)
-gift = Treasure('gift', 1, 1)
+
+trophy = Treasure("trophy", 2, 5)
+gem = Treasure("gem", 4, 7)
+ring = Treasure("ring", 1, 3)
+crown = Treasure("crown", 6, 12)
+vase = Treasure("vase", 3, 4)
+orb = Treasure("orb", 5, 9)
+gift = Treasure("gift", 1, 1)
+
 
 def total_worth(s: LinkedList[Treasure]) -> int:
     """Return the total worth of the treasures in linked list s.
@@ -117,6 +136,7 @@ def total_worth(s: LinkedList[Treasure]) -> int:
     while isinstance(s, Link):
         total, s = total + s.first.worth, s.rest
     return total
+
 
 def knapsack(treasures: list[Treasure], max_weight: int) -> LinkedList[Treasure]:
     """Return a linked list of treasures with the largest total worth that do not
@@ -138,7 +158,16 @@ def knapsack(treasures: list[Treasure], max_weight: int) -> LinkedList[Treasure]
     ()
     """
     "*** YOUR CODE HERE ***"  # replace the code below
-    return ()
+    if treasures == [] or max_weight <= 0:
+        return ()
+    without_t0 = knapsack(treasures[1:], max_weight)
+    if max_weight >= treasures[0].weight:
+        with_t0 = Link(
+            treasures[0], knapsack(treasures[1:], max_weight - treasures[0].weight)
+        )
+        return with_t0 if total_worth(with_t0) > total_worth(without_t0) else without_t0
+    else:
+        return without_t0
 
 
 def berry_finder(t: Tree) -> bool:
@@ -158,7 +187,10 @@ def berry_finder(t: Tree) -> bool:
     True
     """
     "*** YOUR CODE HERE ***"  # replace the code below
-    return False
+    if t.label == "berry":
+        return True
+    found = [berry_finder(b) for b in t.branches]
+    return any(found)
 
 
 def max_path_sum(t: Tree[int]) -> int:
@@ -178,4 +210,11 @@ def max_path_sum(t: Tree[int]) -> int:
     -3
     """
     "*** YOUR CODE HERE ***"  # replace the code below
-    return 0
+    if t.branches == []:
+        return t.label
+
+    root_value = t.label
+    max_sum = root_value
+    for b in t.branches:
+        max_sum = max(max_sum, root_value + max_path_sum(b))
+    return max_sum
