@@ -27,6 +27,11 @@ def deep_map(f, s: list) -> None:
     True
     """
     "*** YOUR CODE HERE ***"
+    for i in range(len(s)):
+        if isinstance(s[i], list):
+            deep_map(f, s[i])
+        else:
+            s[i] = f(s[i])
 
 
 def all_odd_sums(s: LinkedList[int]) -> list[int]:
@@ -46,6 +51,16 @@ def all_odd_sums(s: LinkedList[int]) -> list[int]:
     def f(s: LinkedList[int], total: int) -> None:
         """Append to sums each unique odd total + (a sum of some items in s)."""
         "*** YOUR CODE HERE ***"
+        if total % 2 == 1 and total not in sums:
+            sums.append(total)
+
+        if not isinstance(s, Link):
+            return
+
+        # 不选择当前节点
+        f(s.rest, total)
+        # 选择当前节点
+        f(s.rest, total + s.first)
 
     f(s, 0)
     return sorted(sums)
@@ -73,4 +88,26 @@ def adder(x: list[int], y: list[int]) -> list[int]:
     """
     assert max(x + y) <= 9 and min(x + y) >= 0, "x and y should contain only digits"
     "*** YOUR CODE HERE ***"
+    while len(x) < len(y):
+        x.insert(0, 0)
+
+    carry = 0
+    for i in range(len(y)):
+        index = -(i + 1)
+        value = x[index] + y[index] + carry
+        carry = value // 10
+        value = value % 10
+        x[index] = value
+
+    index = -(len(y) + 1)
+    while carry == 1:
+        if len(x) < abs(index):
+            x.insert(0, carry)
+            break
+        value = x[index] + carry
+        carry = value // 10
+        value = value % 10
+        x[index] = value
+        index -= 1
+
     return x
