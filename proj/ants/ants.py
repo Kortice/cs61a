@@ -29,6 +29,8 @@ class Place:
         self.entrance: Place | None = None
         # Phase 1: Add an entrance to the exit
         "*** YOUR CODE HERE ***"
+        if isinstance(exit, Place):
+            exit.entrance = self
 
     def add_insect(self, insect: Insect) -> None:
         """Asks the insect to add itself to this place. This method exists so
@@ -149,6 +151,7 @@ class HarvesterAnt(Ant):
     name = "Harvester"
     implemented = True
     # OVERRIDE CLASS ATTRIBUTES HERE
+    food_cost = 2
 
     def action(self, gamestate: GameState) -> None:
         """Produce 1 additional food for the colony.
@@ -156,6 +159,7 @@ class HarvesterAnt(Ant):
         gamestate -- The GameState, used to access game state information.
         """
         "*** YOUR CODE HERE ***"
+        gamestate.food += 1
 
 
 class ThrowerAnt(Ant):
@@ -165,6 +169,7 @@ class ThrowerAnt(Ant):
     implemented = True
     damage = 1
     # ADD/OVERRIDE CLASS ATTRIBUTES HERE
+    food_cost = 3
 
     def nearest_bee(self) -> Bee | None:
         """Return a random Bee from the nearest Place (excluding the Hive) that contains Bees and is reachable from
@@ -175,7 +180,16 @@ class ThrowerAnt(Ant):
         if not self.place:
             return None  # An Ant that is not in a Place has no nearest Bee
         "*** YOUR CODE HERE ***"
-        return random_bee(self.place.bees)  # REPLACE THIS LINE
+        # return random_bee(self.place.bees)  # REPLACE THIS LINE
+        check_place = self.place
+        while check_place and not check_place.is_hive and check_place.bees == []:
+            check_place = check_place.entrance
+        if not check_place or check_place.is_hive:
+            return None
+        if len(check_place.bees) == 1:
+            return check_place.bees[0]
+        else:
+            return random_bee(check_place.bees)
 
     def throw_at(self, target: Bee | None) -> None:
         """Throw a leaf at the target Bee, reducing its health."""
