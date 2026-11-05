@@ -128,6 +128,14 @@ class Ant(Insect):
             place.ant = self
         else:
             "*** YOUR CODE HERE ***"
+            if place.ant.can_contain(self) or self.can_contain(place.ant):
+                container_ant = self if isinstance(self, ContainerAnt) else place.ant
+                other_ant = self if container_ant is not self else place.ant
+                place.ant = container_ant
+                Insect.add_to(container_ant, place)
+                container_ant.store_ant(other_ant)
+                return
+
             assert place.ant is None, "Too many ants in {0}".format(place)
         Insect.add_to(self, place)
 
@@ -170,6 +178,8 @@ class ThrowerAnt(Ant):
     damage = 1
     # ADD/OVERRIDE CLASS ATTRIBUTES HERE
     food_cost = 3
+    min_reach = 0
+    max_reach = float("inf")
 
     def nearest_bee(self) -> Bee | None:
         """Return a random Bee from the nearest Place (excluding the Hive) that contains Bees and is reachable from
@@ -181,15 +191,16 @@ class ThrowerAnt(Ant):
             return None  # An Ant that is not in a Place has no nearest Bee
         "*** YOUR CODE HERE ***"
         # return random_bee(self.place.bees)  # REPLACE THIS LINE
-        check_place = self.place
-        while check_place and not check_place.is_hive and check_place.bees == []:
-            check_place = check_place.entrance
-        if not check_place or check_place.is_hive:
-            return None
-        if len(check_place.bees) == 1:
-            return check_place.bees[0]
-        else:
-            return random_bee(check_place.bees)
+        distance = 0
+        current_place = self.place
+
+        while current_place and not current_place.is_hive:
+            if self.min_reach <= distance <= self.max_reach and current_place.bees:
+                return random_bee(current_place.bees)
+            current_place = current_place.entrance
+            distance += 1
+
+        return None
 
     def throw_at(self, target: Bee | None) -> None:
         """Throw a leaf at the target Bee, reducing its health."""
@@ -222,7 +233,9 @@ class ShortThrower(ThrowerAnt):
     food_cost = 2
     # OVERRIDE CLASS ATTRIBUTES HERE
     "*** YOUR CODE HERE ***"
-    implemented = False  # Change to True to view in the GUI
+    min_reach = 0
+    max_reach = 3
+    implemented = True  # Change to True to view in the GUI
 
 
 class LongThrower(ThrowerAnt):
@@ -232,7 +245,9 @@ class LongThrower(ThrowerAnt):
     food_cost = 2
     # OVERRIDE CLASS ATTRIBUTES HERE
     "*** YOUR CODE HERE ***"
-    implemented = False  # Change to True to view in the GUI
+    min_reach = 5
+    max_reach = float("inf")
+    implemented = True  # Change to True to view in the GUI
 
 
 class FireAnt(Ant):
@@ -243,7 +258,7 @@ class FireAnt(Ant):
     food_cost = 5
     # OVERRIDE CLASS ATTRIBUTES HERE
     "*** YOUR CODE HERE ***"
-    implemented = False  # Change to True to view in the GUI
+    implemented = True  # Change to True to view in the GUI
 
     def __init__(self, health: int = 3) -> None:
         """Create an Ant with a HEALTH quantity."""
@@ -257,13 +272,60 @@ class FireAnt(Ant):
         the additional damage if the fire ant dies.
         """
         "*** YOUR CODE HERE ***"
+        place = self.place
+
+        if not place:
+            return
+
+        total_damage = amount + (self.damage if self.health <= amount else 0)
+
+        super().reduce_health(amount)
+
+        for bee in place.bees[:]:
+            bee.reduce_health(total_damage)
 
 
 "*** YOUR CODE HERE ***"
+
+
 # The WallAnt class
+class WallAnt(Ant):
+    name = "Wall"
+    food_cost = 4
+    implemented = True
+
+    def __init__(self, health: int = 4) -> None:
+        super().__init__(health)
+
 
 "*** YOUR CODE HERE ***"
+
+
 # The HungryAnt Class
+class HungryAnt(Ant):
+    name = "Hungry"
+    food_cost = 4
+    implemented = True
+    chew_cooldown = 3
+
+    def __init__(self, health: int = 1) -> None:
+        super().__init__(health)
+        self.cooldown = 0
+
+    def action(self, gamestate: GameState) -> None:
+        if not self.place:
+            return
+
+        if 0 < self.cooldown <= self.chew_cooldown:
+            self.cooldown += 1
+            return
+        elif self.cooldown == self.chew_cooldown + 1:
+            self.cooldown = 0
+
+        eaten_bee = random_bee(self.place.bees)
+        if eaten_bee:
+            eaten_bee.reduce_health(eaten_bee.health)
+            self.cooldown += 1
 
 
 class ContainerAnt(Ant):
@@ -279,9 +341,13 @@ class ContainerAnt(Ant):
 
     def can_contain(self, other: Ant) -> bool:
         "*** YOUR CODE HERE ***"
+        return self.ant_contained == None and not other.is_container
 
     def store_ant(self, ant: Ant) -> None:
         "*** YOUR CODE HERE ***"
+        if self.can_contain(ant):
+            ant.place = self.place
+            self.ant_contained = ant
 
     def remove_ant(self, ant: Ant) -> None:
         if self.ant_contained is not ant:
@@ -300,6 +366,11 @@ class ContainerAnt(Ant):
 
     def action(self, gamestate: GameState) -> None:
         "*** YOUR CODE HERE ***"
+        if self.ant_contained:
+            self.ant_contained.action(gamestate)
+        if self.damage and self.place:
+            for bee in self.place.bees[:]:
+                bee.reduce_health(self.damage)
 
 
 class ProtectorAnt(ContainerAnt):
@@ -309,11 +380,24 @@ class ProtectorAnt(ContainerAnt):
     food_cost = 4
     # OVERRIDE CLASS ATTRIBUTES HERE
     "*** YOUR CODE HERE ***"
-    implemented = False  # Change to True to view in the GUI
+    implemented = True  # Change to True to view in the GUI
+
+    def __init__(self, health: int = 2) -> None:
+        super().__init__(health)
 
 
 "*** YOUR CODE HERE ***"
+
+
 # The TankAnt class
+class TankAnt(ContainerAnt):
+    name = "Tank"
+    food_cost = 6
+    damage = 1
+    implemented = True
+
+    def __init__(self, health: int = 2) -> None:
+        super().__init__(health)
 
 
 class Water(Place):
