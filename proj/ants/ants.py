@@ -54,6 +54,7 @@ class Insect:
     next_id = 0  # Every insect gets a unique id number
     damage = 0
     # ADD CLASS ATTRIBUTES HERE
+    is_waterproof = False
 
     def __init__(self, health: int, place: Place | None = None) -> None:
         """Create an Insect with a health amount and a starting PLACE."""
@@ -151,6 +152,9 @@ class Ant(Insect):
     def double(self) -> None:
         """Double this ants's damage, if it has not already been doubled."""
         "*** YOUR CODE HERE ***"
+        if not hasattr(self, "is_doubled"):
+            self.damage *= 2
+            self.is_doubled = True
 
 
 class HarvesterAnt(Ant):
@@ -407,10 +411,23 @@ class Water(Place):
         """Add an Insect to this place. If the insect is not waterproof, reduce
         its health to 0."""
         "*** YOUR CODE HERE ***"
+        super().add_insect(insect)
+        if not insect.is_waterproof:
+            insect.reduce_health(insect.health)
 
 
 "*** YOUR CODE HERE ***"
+
+
 # The ScubaThrower class
+class ScubaThrower(ThrowerAnt):
+    name = "Scuba"
+    food_cost = 6
+    is_waterproof = True
+    implemented = True
+
+    def __init__(self, health: int = 1) -> None:
+        super().__init__(health)
 
 
 class QueenAnt(ThrowerAnt):
@@ -420,19 +437,32 @@ class QueenAnt(ThrowerAnt):
     food_cost = 7
     # OVERRIDE CLASS ATTRIBUTES HERE
     "*** YOUR CODE HERE ***"
-    implemented = False  # Change to True to view in the GUI
+    implemented = True  # Change to True to view in the GUI
 
     def action(self, gamestate: GameState) -> None:
         """A queen ant throws a leaf, but also doubles the damage of ants
         in her tunnel.
         """
         "*** YOUR CODE HERE ***"
+        super().action(gamestate)
+
+        place = self.place.exit
+        while place:
+            ant = place.ant
+            if ant:
+                ant.double()
+                if ant.is_container and ant.ant_contained:
+                    ant.ant_contained.double()
+            place = place.exit
 
     def reduce_health(self, amount: float) -> None:
         """Reduce health by AMOUNT, and if the QueenAnt has no health
         remaining, signal the end of the game.
         """
         "*** YOUR CODE HERE ***"
+        super().reduce_health(amount)
+        if self.health <= 0:
+            ants_lose()
 
 
 ################
@@ -524,6 +554,8 @@ class Bee(Insect):
 
     name = "Bee"
     damage = 1
+
+    is_waterproof = True
 
     def sting(self, ant: Ant) -> None:
         """Attack an ANT, reducing its health by 1."""
