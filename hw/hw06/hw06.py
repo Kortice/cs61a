@@ -57,6 +57,12 @@ class Account:
         """Return the number of years until balance would grow to amount."""
         assert self.balance > 0 and amount > 0 and self.interest > 0
         "*** YOUR CODE HERE ***"
+        b = self.balance
+        need_year = 0
+        while b < amount:
+            b = b * (1 + self.interest)
+            need_year += 1
+        return need_year
 
 
 class FreeChecking(Account):
@@ -88,6 +94,12 @@ class FreeChecking(Account):
     free_withdrawals = 2
 
     "*** YOUR CODE HERE ***"
+
+    def withdraw(self, amount):
+        if self.free_withdrawals <= 0:
+            amount += self.withdraw_fee
+        self.free_withdrawals -= 1
+        return Account.withdraw(self, amount)
 
 
 class Cucumber:
@@ -139,6 +151,9 @@ class Round:
         self.next_player = starter
         self.winner = None
         "*** YOUR CODE HERE ***"
+        self.winner_state = None
+        self.players = game.players
+        self.count = 0
 
     def play(self, who, card):
         """Play card for player who, or return an error string if who can't play."""
@@ -146,15 +161,19 @@ class Round:
             return f"The round is over, player {who}"
         if who != self.next_player:
             return f"It is not your turn, player {who}"
-        self.next_player = _____
-        if _____:
+        self.next_player = (who + 1) % self.players
+        if not self.winner_state or card >= self.winner_state[1]:
             "*** YOUR CODE HERE ***"
+            self.winner_state = (who, card)
+        self.count += 1
         if self.is_complete():
             "*** YOUR CODE HERE ***"
+            self.winner = self.winner_state[0]
 
     def is_complete(self):
         """Return whether every player has played once in this round."""
         "*** YOUR CODE HERE ***"
+        return self.count == self.players
 
 
 # A copy of lib/pet.py (keep in sync): defined here, above the student-visible
@@ -187,6 +206,9 @@ class Cat(Pet):
         3
         """
         "*** YOUR CODE HERE ***"
+        super().__init__(name, owner)
+        self.is_hungry = False
+        self.fullness = fullness
 
     def talk(self) -> None:
         """
@@ -196,6 +218,7 @@ class Cat(Pet):
         Meow Meow says meow!
         """
         "*** YOUR CODE HERE ***"
+        print(f'{self.name} says meow!')
 
     def get_hungry(self) -> None:
         """
@@ -222,6 +245,12 @@ class Cat(Pet):
         0
         """
         "*** YOUR CODE HERE ***"
+        if self.fullness > 0:
+            self.fullness -= 1
+            if self.fullness == 0:
+                self.is_hungry = True
+        elif self.fullness == 0:
+            print(f'{self.name} is hungry.')
 
     def eat(self, food: str) -> None:
         """
@@ -241,3 +270,9 @@ class Cat(Pet):
         5
         """
         "*** YOUR CODE HERE ***"
+        if not self.is_hungry:
+            print(self.name, "is not hungry.")
+            return
+        print(f'{self.name} ate a {food}!')
+        self.fullness = Cat.default_fullness
+        self.is_hungry = False
